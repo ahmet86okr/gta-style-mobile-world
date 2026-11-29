@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<title>Sunset Boulevard – Açık Dünya</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 4px #000}
+#speed{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:14px;font-size:44px;font-weight:800;line-height:1;display:none}
+#speed small{font-size:13px;font-weight:600;opacity:.8;margin-left:4px}
+body.car #speed{display:block}
+#top{position:absolute;right:calc(14px + env(safe-area-inset-right));top:12px;text-align:right}
+#cash{font-size:24px;font-weight:800;color:#8fe388}
+#stars{font-size:24px;letter-spacing:3px;color:#444;min-height:30px}
+#stars b{color:#ff4d4d;animation:bl .6s infinite alternate}
+@keyframes bl{to{opacity:.35}}
+#mini{position:absolute;left:calc(12px + env(safe-area-inset-left));top:12px;width:130px;height:130px;border-radius:50%;border:3px solid rgba(255,255,255,.7);box-shadow:0 2px 10px #000a}
+#hint{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:#000a;padding:6px 14px;border-radius:20px;font-size:14px;display:none;white-space:nowrap}
+#toasts{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:22px}
+#toasts div{animation:up 1.8s forwards;margin:4px}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
+#stickZone{position:fixed;left:0;bottom:0;width:46%;height:70%;touch-action:none}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid #fff8;background:#fff2;display:none;pointer-events:none;margin:-60px 0 0 -60px}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffc}
+#btns{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:12px;display:none;width:230px;height:240px}
+body.touch #btns{display:block}
+#btns button{position:absolute;border:2px solid #fff9;background:#0007;color:#fff;border-radius:50%;font-weight:800;font-size:13px;touch-action:none;width:62px;height:62px}
+#btns button:active,#btns button.on{background:#fff5}
+#bGas{right:6px;bottom:6px;width:90px!important;height:90px!important;font-size:16px!important;background:#2a8a3a99!important}
+#bBrake{right:104px;bottom:6px}
+#bHand{right:104px;bottom:76px}
+#bAct{right:6px;bottom:106px;width:76px!important;height:76px!important;background:#c9922799!important}
+#bHorn{right:84px;bottom:146px;width:54px!important;height:54px!important}
+#bTime{right:150px;bottom:146px;width:54px!important;height:54px!important}
+#bRun{right:104px;bottom:6px}
+body.foot #bGas,body.foot #bBrake,body.foot #bHand{display:none}
+body.car #bRun{display:none}
+#start{position:fixed;inset:0;background:linear-gradient(#1a1030e8,#a8481fcc);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9}
+#start h1{font-size:clamp(30px,7vw,64px);margin:0;letter-spacing:2px;text-shadow:0 0 24px #ff9a40}
+#start p{max-width:560px;opacity:.9;line-height:1.5;font-size:14px}
+#start button{font-size:22px;font-weight:800;padding:14px 46px;border-radius:40px;border:0;background:#ffb347;color:#201005;margin-top:10px}
+#load{opacity:.8;margin-top:10px}
+</style>
+</head>
+<body class="foot">
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="hud">
+  <canvas id="mini" width="260" height="260"></canvas>
+  <div id="top"><div id="cash">$0</div><div id="stars">★★★</div></div>
+  <div id="speed"><span id="spd">0</span><small>km/h</small></div>
+  <div id="hint"></div>
+  <div id="toasts"></div>
+</div>
+<div id="stickZone"></div>
+<div id="stick"><i></i></div>
+<div id="btns">
+  <button id="bGas">GAZ</button><button id="bBrake">FREN</button><button id="bHand">EL FRENİ</button>
+  <button id="bRun">KOŞ</button><button id="bAct">BİN</button><button id="bHorn">KORNA</button><button id="bTime">☀</button>
+</div>
+<div id="start">
+  <h1>SUNSET BOULEVARD</h1>
+  <p>Gün batımında ıslak asfalt, palmiyeler, retro arabalar ve yoğun trafik. Arabaya bin, şehirde gez, arabaları kap, yayaları ve polisi gör.</p>
+  <p><b>Telefon:</b> sol yarı = joystick, sağ yarı sürükle = kamera, GAZ/FREN/BİN butonları.<br>
+  <b>Klavye:</b> WASD/Oklar sür · Space el freni · E bin/in · H korna · T gün/gece · Shift koş · Fare ile kamera.</p>
+  <button id="go" disabled>Yükleniyor…</button>
+  <div id="load"></div>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
